@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Reports</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Financial Reports</h1>
+            <nav>
+                <a href="/expenses">Dashboard</a>
+                <a href="/expenses/reports" class="active">Reports</a>
+            </nav>
+        </header>
+
+        <!-- Date Filter -->
+        <div class="filter-section">
+            <form action="/expenses/reports" method="GET" class="date-filter">
+                <div class="form-group">
+                    <label for="month">Select Month:</label>
+                    <input type="month" id="month" name="month" value="<%= selectedMonth %>">
+                </div>
+                <button type="submit" class="btn btn-income">View Report</button>
+                <a href="/expenses/reports" class="btn btn-secondary">Clear Filter</a>
+            </form>
+        </div>
+
+        <!-- Monthly Summary -->
+        <div class="summary-cards">
+            <div class="card income">
+                <div class="icon">💵</div>
+                <div class="details">
+                    <h3>Income</h3>
+                    <p class="amount">₹<%= monthlyIncome.toFixed(2) %></p>
+                </div>
+            </div>
+
+            <div class="card expense">
+                <div class="icon">💸</div>
+                <div class="details">
+                    <h3>Expenses</h3>
+                    <p class="amount">₹<%= monthlyExpense.toFixed(2) %></p>
+                </div>
+            </div>
+
+            <div class="card balance <%= savings >= 0 ? 'positive' : 'negative' %>">
+                <div class="icon"><%= savings >= 0 ? '💰' : '⚠️' %></div>
+                <div class="details">
+                    <h3>Savings</h3>
+                    <p class="amount">₹<%= savings.toFixed(2) %></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Expense by Category -->
+        <div class="report-section">
+            <h2>Expenses by Category</h2>
+            <div class="category-breakdown">
+                <% if(expenseByCategory.length === 0) { %>
+                    <p class="no-data">No expenses in this period</p>
+                <% } else { %>
+                    <% expenseByCategory.forEach(item => { %>
+                        <div class="category-item">
+                            <div class="category-info">
+                                <span class="icon"><%= item.icon %></span>
+                                <span class="name"><%= item.name %></span>
+                            </div>
+                            <div class="category-amount">
+                                <span class="amount">₹<%= item.total.toFixed(2) %></span>
+                                <span class="percentage">
+                                    <%= ((item.total / monthlyExpense) * 100).toFixed(1) %>%
+                                </span>
+                            </div>
+                          
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- Payment Methods -->
+        <div class="report-section">
+            <h2>Payment Methods Used</h2>
+            <div class="payment-breakdown">
+                <% paymentMethods.forEach(item => { %>
+                    <div class="payment-item">
+                        <span class="method"><%= item._id %></span>
+                        <span class="count"><%= item.count %> transactions</span>
+                        <span class="total">₹<%= item.total.toFixed(2) %></span>
+                    </div>
+                <% }); %>
+            </div>
+        </div>
+
+        <!-- Top Expenses -->
+        <div class="report-section">
+            <h2>Top 5 Expenses</h2>
+            <div class="top-expenses">
+                <% if(topExpenses.length === 0) { %>
+                    <p class="no-data">No expenses recorded</p>
+                <% } else { %>
+                    <% topExpenses.forEach((exp, index) => { %>
+                        <div class="top-item">
+                            <span class="rank">#<%= index + 1 %></span>
+                            <div class="item-details">
+                                <h4><%= exp.title %></h4>
+                                <p><%= exp.category.name %> • <%= exp.date.toDateString() %></p>
+                            </div>
+                            <span class="item-amount">₹<%= exp.amount.toFixed(2) %></span>
+                        </div>
+                    <% }); %>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
