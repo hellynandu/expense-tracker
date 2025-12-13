@@ -2,18 +2,31 @@ const express = require('express');
 const mongoose = require('mongoose');
 const multer = require('multer');
 const path = require('path');
+const fs = require('fs');  // Add this line
 const Expense = require('./models/Expense');
 const Category = require('./models/Category');
 const app = express();
 const PORT = 3000;
 
-
-
 mongoose.connect('mongodb://localhost:27017/expense-tracker')
     .then(() => console.log('✅ Connected to MongoDB'))
     .catch(err => console.log('❌ MongoDB connection error:', err));
 
-// ...existing code...
+// Ensure the uploads/receipts directory exists
+const receiptsDir = 'uploads/receipts';
+try {
+    const stat = fs.statSync(receiptsDir);
+    if (!stat.isDirectory()) {
+        fs.unlinkSync(receiptsDir);
+        fs.mkdirSync(receiptsDir, { recursive: true });
+    }
+} catch (err) {
+    if (err.code === 'ENOENT') {
+        fs.mkdirSync(receiptsDir, { recursive: true });
+    } else {
+        throw err;
+    }
+}
 
 // Configure Multer for file uploads
 const storage = multer.diskStorage({
@@ -84,7 +97,6 @@ app.get('/setup-categories', async (req, res) => {
         res.status(500).send('Error: ' + error.message);
     }
 });
-
 
 // Test route
 app.get('/', (req, res) => {
@@ -209,6 +221,7 @@ app.post('/expenses/:id/delete', async (req, res) => {
         res.status(500).send('Error: ' + error.message);
     }
 });
+
 // Redirect root to expenses
 app.get('/', (req, res) => {
     res.redirect('/expenses');
@@ -300,7 +313,6 @@ app.get('/expenses/reports', async (req, res) => {
         .sort({ amount: -1 })
         .limit(5);
 
-       // ...existing code...
         res.render('report', {
             monthlyIncome,
             monthlyExpense,
@@ -310,7 +322,6 @@ app.get('/expenses/reports', async (req, res) => {
             topExpenses,
             selectedMonth
         });
-// ...existing code...
     } catch (error) {
         res.status(500).send('Error: ' + error.message);
     }
